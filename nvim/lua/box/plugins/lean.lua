@@ -12,8 +12,27 @@ return {
         vim.env.PATH = elan_bin .. ":" .. vim.env.PATH
       end
 
+      -- Second window under the infoview showing the goal over the last few
+      -- steps (see lua/box/lean_steps.lua).
+      vim.api.nvim_create_autocmd("FileType", {
+        pattern = "lean",
+        callback = function(event)
+          require("box.lean_steps").attach(event.buf)
+        end,
+      })
+
       vim.g.lean_config = {
         mappings = true,  -- <LocalLeader>i toggles the infoview; see :help lean-mappings
+        ft = {
+          -- Files matching these patterns open read-only. The plugin's default
+          -- list also has '.*/src/lean/.*' (meant for Lean's own library
+          -- source), which matches everything under ~/src/lean. That source
+          -- lives inside ~/.elan, so the two patterns below still cover it.
+          nomodifiable = {
+            ".*/.elan/.*",  -- installed Lean toolchains
+            ".*/.lake/.*",  -- a project's downloaded dependencies (Mathlib)
+          },
+        },
       }
     end,
   },
