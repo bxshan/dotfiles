@@ -30,6 +30,17 @@ alias vi="nvim"
 alias vir="nvim -R"
 alias i="nvim"
 
+# Codex misses herdr's Kitty graphics support when checking /pets.
+if [[ -o interactive && $OSTYPE == linux* && $TERM_PROGRAM == herdr && $HERDR_ENV == 1 && -z $TMUX$ZELLIJ ]]; then
+  codex() {
+    if [[ -t 0 && -t 1 ]]; then
+      KITTY_WINDOW_ID=${KITTY_WINDOW_ID:-1} command codex "$@"
+    else
+      command codex "$@"
+    fi
+  }
+fi
+
 # usage: open box-pc's usage-history page (per-process CPU/GPU/RAM/disk) in
 # the browser. The page needs a secret key in its URL. On box-pc the key is
 # read from its file; on any other tailnet machine it is fetched from box-pc
